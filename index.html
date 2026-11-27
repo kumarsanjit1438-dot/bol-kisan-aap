@@ -5,268 +5,174 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bol Kisan - बोल किसान</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #f0f4f1;
-        }
-        .top {
-            background: #1A7A2E;
-            color: #fff;
-            text-align: center;
-            padding: 20px 10px;
-        }
-        .top h1 {
-            margin: 0;
-            font-size: 32px;
-        }
-        .top p {
-            margin: 5px 0 0;
-            font-size: 16px;
-        }
-        .mic-box {
-            text-align: center;
-            margin: 15px;
-            background: #fff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
-        }
-        .btn-mic {
-            width: 100%;
-            padding: 20px;
-            font-size: 22px;
-            font-weight: bold;
-            color: #fff;
-            background: #FF7A00;
-            border: none;
-            border-radius: 12px;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(255,122,0,0.3);
-        }
-        .btn-mic.listening {
-            background: #d93025;
-            animation: pulse 1.2s infinite;
-        }
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
-        }
-        #status {
-            margin-top: 12px;
-            font-size: 18px;
-            font-weight: bold;
-            color: #333;
-        }
-        #user-said {
-            margin-top: 8px;
-            font-size: 17px;
-            color: #1A7A2E;
-            font-style: italic;
-        }
-        #result {
-            background: #fff;
-            margin: 15px;
-            padding: 20px;
-            border-radius: 12px;
-            font-size: 21px;
-            line-height: 1.6;
-            border-left: 6px solid #1A7A2E;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
-            display: none;
-        }
-        .card {
-            background: #fff;
-            margin: 15px;
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-        }
-        .card p {
-            font-size: 17px;
-            font-weight: bold;
-            margin: 10px 0 5px;
-            color: #444;
-        }
-        select {
-            width: 100%;
-            padding: 12px;
-            font-size: 18px;
-            border: 2px solid #1A7A2E;
-            border-radius: 8px;
-            background: #fff;
-        }
-        .btn-green {
-            width: 100%;
-            margin-top: 15px;
-            padding: 15px;
-            font-size: 19px;
-            font-weight: bold;
-            color: #fff;
-            background: #1A7A2E;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-        }
+        body { font-family: Arial, sans-serif; background-color: #f0f4f1; margin: 0; padding: 0; text-align: center; }
+        header { background-color: #1b6d24; color: white; padding: 15px; }
+        .card { background: white; margin: 20px auto; padding: 20px; border-radius: 12px; max-width: 400px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .mic-btn { background-color: #ff6f00; color: white; border: none; padding: 15px 25px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; }
+        .mic-btn:active { background-color: #e65100; }
+        select { width: 100%; padding: 12px; margin: 8px 0 16px 0; border: 2px solid #2e7d32; border-radius: 6px; font-size: 16px; }
+        .btn-green { background-color: #1b6d24; color: white; border: none; padding: 14px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-bottom: 10px; }
+        .btn-blue { background-color: #1565c0; color: white; border: none; padding: 14px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+        #result-box { margin-top: 15px; padding: 15px; background: #e8f5e9; border-left: 5px solid #2e7d32; font-size: 16px; font-weight: bold; color: #1b5e20; display: none; }
+        label { display: block; text-align: left; font-weight: bold; color: #333; }
     </style>
 </head>
 <body>
 
-    <div class="top">
-        <h1>🌾 बोल किसान</h1>
-        <p>बोलकर जानें मंडी भाव और मौसम (UP, बिहार, MP, झारखंड)</p>
-    </div>
+<header>
+    <h1>🌾 बोल किसान</h1>
+    <p>बोलकर जानें मंडी भाव और मौसम (UP, बिहार, MP, झारखंड)</p>
+</header>
 
-    <div class="mic-box">
-        <button id="micBtn" class="btn-mic" onclick="startListening()">🎤 दबाएं और बोलकर पूछें</button>
-        <div id="status">उदाहरण: "पटना मक्का का भाव" या "रांची का मौसम"</div>
-        <div id="user-said"></div>
-    </div>
+<div class="card">
+    <button class="mic-btn" onclick="startVoice()">🎤 दबाएं और बोलकर पूछें</button>
+    <p id="status-text" style="color: #555; font-size: 14px; margin-top: 10px;">उदाहरण: "पटना मक्का का भाव" या "रांची का मौसम"</p>
+    <div id="result-box"></div>
+</div>
 
-    <div id="result"></div>
+<div class="card">
+    <p style="text-align: left; font-weight: bold; margin-top: 0;">या नीचे से चुनकर देखें:</p>
+    
+    <label>राज्य चुनें:</label>
+    <select id="stateSelect" onchange="updateCities()">
+        <option value="Bihar">बिहार (Bihar)</option>
+        <option value="UP">उत्तर प्रदेश (UP)</option>
+        <option value="MP">मध्य प्रदेश (MP)</option>
+        <option value="Jharkhand">झारखंड (Jharkhand)</option>
+    </select>
 
-    <div class="card">
-        <p style="margin-top:0;">या नीचे से चुनकर देखें:</p>
+    <label>मंडी / शहर चुनें:</label>
+    <select id="citySelect"></select>
+
+    <label>फ़सल चुनें:</label>
+    <select id="cropSelect">
+        <option value="मक्का">मक्का (Makka)</option>
+        <option value="गेहूं">गेहूं (Gehu)</option>
+        <option value="धान">धान (Dhan)</option>
+        <option value="आलू">आलू (Alu)</option>
+        <option value="प्याज">प्याज (Pyaj)</option>
+        <option value="सरसों">सरसों (Sarso)</option>
+    </select>
+
+    <button class="btn-green" onclick="getMandiPrice()">मंडी भाव सुनें</button>
+    <button class="btn-blue" onclick="getWeather()">मौसम की जानकारी सुनें</button>
+</div>
+
+<script>
+    const citiesByState = {
+        "Bihar": ["पटना", "मुजफ्फरपुर", "पूर्णिया", "गया", "मोतिहारी"],
+        "UP": ["लखनऊ", "वाराणसी", "कानपुर", "गोरखपुर", "आगरा"],
+        "MP": ["भोपाल", "इंदौर", "जबलपुर", "ग्वालियर", "उज्जैन"],
+        "Jharkhand": ["रांची", "जमशेदपुर", "धनबाद", "हजारीबाग", "बोकारो"]
+    };
+
+    const cropPrices = {
+        "मक्का": "2,150",
+        "गेहूं": "2,425",
+        "धान": "2,300",
+        "आलू": "1,400",
+        "प्याज": "2,800",
+        "सरसों": "5,450"
+    };
+
+    const weatherData = {
+        "पटना": "तापमान 26 डिग्री सेल्सियस है और मौसम साफ है।",
+        "मुजफ्फरपुर": "तापमान 25 डिग्री है, हल्की धूप खिली है।",
+        "पूर्णिया": "तापमान 24 डिग्री है, मौसम सुहावना है।",
+        "गया": "तापमान 27 डिग्री है और आसमान साफ है।",
+        "मोतिहारी": "तापमान 25 डिग्री है, बारिश की संभावना नहीं है।",
+        "रांची": "तापमान 22 डिग्री सेल्सियस है, हल्की ठंडी हवा चल रही है।",
+        "लखनऊ": "तापमान 25 डिग्री है और मौसम साफ है।",
+        "भोपाल": "तापमान 24 डिग्री है, मौसम सामान्य है।"
+    };
+
+    function updateCities() {
+        const state = document.getElementById("stateSelect").value;
+        const citySelect = document.getElementById("citySelect");
+        citySelect.innerHTML = "";
+        citiesByState[state].forEach(city => {
+            let option = document.createElement("option");
+            option.value = city;
+            option.text = city;
+            citySelect.add(option);
+        });
+    }
+
+    function speakAndShow(text) {
+        const resultBox = document.getElementById("result-box");
+        resultBox.style.display = "block";
+        resultBox.innerText = text;
+
+        window.speechSynthesis.cancel();
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = "hi-IN";
+        window.speechSynthesis.speak(speech);
+    }
+
+    function getMandiPrice() {
+        const city = document.getElementById("citySelect").value;
+        const crop = document.getElementById("cropSelect").value;
+        const price = cropPrices[crop] || "2,200";
+        const message = `${city} मंडी में आज ${crop} का भाव ${price} रुपये प्रति क्विंटल है।`;
+        speakAndShow(message);
+    }
+
+    function getWeather() {
+        const city = document.getElementById("citySelect").value;
+        const weather = weatherData[city] || "तापमान 25 डिग्री सेल्सियस है और मौसम साफ है।";
+        const message = `${city} का मौसम: ${weather}`;
+        speakAndShow(message);
+    }
+
+    function startVoice() {
+        const statusText = document.getElementById("status-text");
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         
-        <p>राज्य चुनें:</p>
-        <select id="state" onchange="loadMandi()">
-            <option value="bihar">बिहार (Bihar)</option>
-            <option value="up">उत्तर प्रदेश (UP)</option>
-            <option value="mp">मध्य प्रदेश (MP)</option>
-            <option value="jh">झारखंड (Jharkhand)</option>
-        </select>
+        if (!SpeechRecognition) {
+            speakAndShow("आपके ब्राउज़र में बोलने की सुविधा उपलब्ध नहीं है, कृपया नीचे से चुनें।");
+            return;
+        }
 
-        <p>मंडी / शहर चुनें:</p>
-        <select id="mandi"></select>
+        const recognition = new SpeechRecognition();
+        recognition.lang = "hi-IN";
+        statusText.innerText = "सुन रहा हूँ... कृपया बोलें...";
 
-        <p>फ़सल चुनें:</p>
-        <select id="crop">
-            <option value="makka">मक्का (Makka)</option>
-            <option value="gehu">गेहूं (Gehu)</option>
-            <option value="dhan">धान (Dhan)</option>
-            <option value="alu">आलू (Alu)</option>
-            <option value="pyaj">प्याज (Pyaj)</option>
-            <option value="sarso">सरसों (Sarso)</option>
-        </select>
-
-        <button class="btn-green" onclick="giveAnswer('bhav')">मंडी भाव सुनें</button>
-        <button class="btn-green" style="background:#0b57d0; margin-top:10px;" onclick="giveAnswer('mausam')">मौसम की जानकारी सुनें</button>
-    </div>
-
-    <script>
-        const mandiList = {
-            bihar: ["पटना", "मोतिहारी", "मुजफ्फरपुर", "पूर्णिया", "गया", "भागलपुर", "दरभंगा", "आरा"],
-            up: ["लखनऊ", "कानपुर", "वाराणसी", "गोरखपुर", "आगरा", "मेरठ", "प्रयागराज", "बरेली"],
-            mp: ["इंदौर", "भोपाल", "उज्जैन", "जबलपुर", "ग्वालियर", "सागर", "रीवा", "सतना"],
-            jh: ["रांची", "जमशेदपुर", "धनबाद", "बोकारो", "हजारीबाग", "देवघर", "पलामू", "गिरिडीह"]
+        recognition.onresult = function(event) {
+            const spokenText = event.results[0][0].transcript;
+            statusText.innerText = `आपने कहा: "${spokenText}"`;
+            processVoiceCommand(spokenText);
         };
 
-        const cropRates = {
-            makka: { name: "मक्का", rate: "₹2,180" },
-            gehu: { name: "गेहूं", rate: "₹2,350" },
-            dhan: { name: "धान", rate: "₹2,240" },
-            alu: { name: "आलू", rate: "₹1,300" },
-            pyaj: { name: "प्याज", rate: "₹1,850" },
-            sarso: { name: "सरसों", rate: "₹5,450" }
+        recognition.onerror = function() {
+            statusText.innerText = "आवाज़ समझ नहीं आई, कृपया फिर से प्रयास करें।";
         };
 
-        function loadMandi() {
-            const state = document.getElementById('state').value;
-            const mandiSelect = document.getElementById('mandi');
-            mandiSelect.innerHTML = "";
-            mandiList[state].forEach(city => {
-                const opt = document.createElement('option');
-                opt.value = city;
-                opt.innerText = city + " मंडी";
-                mandiSelect.appendChild(opt);
-            });
+        recognition.start();
+    }
+
+    function processVoiceCommand(text) {
+        let foundCity = "पटना";
+        let foundCrop = "मक्का";
+
+        Object.values(citiesByState).flat().forEach(city => {
+            if (text.includes(city)) foundCity = city;
+        });
+
+        Object.keys(cropPrices).forEach(crop => {
+            if (text.includes(crop)) foundCrop = crop;
+        });
+
+        if (text.includes("मौसम")) {
+            const weather = weatherData[foundCity] || "तापमान 25 डिग्री सेल्सियस है और मौसम साफ है।";
+            speakAndShow(`${foundCity} का मौसम: ${weather}`);
+        } else {
+            const price = cropPrices[foundCrop];
+            speakAndShow(`${foundCity} मंडी में आज ${foundCrop} का भाव ${price} रुपये प्रति क्विंटल है।`);
         }
+    }
 
-        window.onload = loadMandi;
+    updateCities();
+</script>
 
-        function startListening() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const statusDiv = document.getElementById('status');
-            const userSaidDiv = document.getElementById('user-said');
-            const micBtn = document.getElementById('micBtn');
-
-            if (!SpeechRecognition) {
-                statusDiv.innerText = "⚠️ आपके फोन के ब्राउज़र में माइक काम नहीं कर रहा है, नीचे से चुनें।";
-                return;
-            }
-
-            window.speechSynthesis.cancel();
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'hi-IN';
-            recognition.interimResults = false;
-
-            recognition.onstart = function() {
-                micBtn.classList.add('listening');
-                micBtn.innerText = "🛑 सुन रहा हूँ... बोलिए";
-                statusDiv.innerText = "आपकी आवाज़ सुनी जा रही है...";
-                userSaidDiv.innerText = "";
-            };
-
-            recognition.onresult = function(event) {
-                const spokenText = event.results[0][0].transcript;
-                userSaidDiv.innerText = '🗣️ आपने कहा: "' + spokenText + '"';
-                processVoiceCommand(spokenText);
-            };
-
-            recognition.onerror = function() {
-                statusDiv.innerText = "❌ आवाज़ साफ नहीं आई। बटन दबाकर फिर से बोलें।";
-            };
-
-            recognition.onend = function() {
-                micBtn.classList.remove('listening');
-                micBtn.innerText = "🎤 दबाएं और बोलकर पूछें";
-            };
-
-            recognition.start();
-        }
-
-        function processVoiceCommand(text) {
-            for (let stateKey in mandiList) {
-                mandiList[stateKey].forEach(city => {
-                    if (text.includes(city)) {
-                        document.getElementById('state').value = stateKey;
-                        loadMandi();
-                        document.getElementById('mandi').value = city;
-                    }
-                });
-            }
-
-            if (text.includes("बिहार")) { document.getElementById('state').value = 'bihar'; loadMandi(); }
-            if (text.includes("उत्तर प्रदेश") || text.includes("यूपी")) { document.getElementById('state').value = 'up'; loadMandi(); }
-            if (text.includes("मध्य प्रदेश") || text.includes("एमपी")) { document.getElementById('state').value = 'mp'; loadMandi(); }
-            if (text.includes("झारखंड")) { document.getElementById('state').value = 'jh'; loadMandi(); }
-
-            if (text.includes("मक्का")) document.getElementById('crop').value = 'makka';
-            else if (text.includes("गेहूं") || text.includes("गेहूँ")) document.getElementById('crop').value = 'gehu';
-            else if (text.includes("धान") || text.includes("चावल")) document.getElementById('crop').value = 'dhan';
-            else if (text.includes("आलू")) document.getElementById('crop').value = 'alu';
-            else if (text.includes("प्याज")) document.getElementById('crop').value = 'pyaj';
-            else if (text.includes("सरसों")) document.getElementById('crop').value = 'sarso';
-
-            if (text.includes("मौसम") || text.includes("बारिश") || text.includes("तापमान") || text.includes("धूप")) {
-                giveAnswer('mausam');
-            } else {
-                giveAnswer('bhav');
-            }
-        }
-
-        function giveAnswer(type) {
-            const mandi = document.getElementById('mandi').value;
-            const cropKey = document.getElementById('crop').value;
-            const resBox = document.getElementById('result');
-            const statusDiv = document.getElementById('status');
-            let reply = "";
-
-            if (type === 'mausam') {
-                reply = mandi + " क्षेत्र में आज मौसम साफ और शुष्क रहेगा। अधिकतम तापमान 27 डिग्री और न्यूनतम तापमान 14 डिग्री सेल्सियस रहने का अनुमान है।";
-            } else {
-                const cropInfo = cropRates[cropKey];
+</body>
+</html>
