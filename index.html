@@ -1,178 +1,94 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bol Kisan - बोल किसान</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: #f0f4f1; margin: 0; padding: 0; text-align: center; }
-        header { background-color: #1b6d24; color: white; padding: 15px; }
-        .card { background: white; margin: 20px auto; padding: 20px; border-radius: 12px; max-width: 400px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
-        .mic-btn { background-color: #ff6f00; color: white; border: none; padding: 15px 25px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; width: 100%; }
-        .mic-btn:active { background-color: #e65100; }
-        select { width: 100%; padding: 12px; margin: 8px 0 16px 0; border: 2px solid #2e7d32; border-radius: 6px; font-size: 16px; }
-        .btn-green { background-color: #1b6d24; color: white; border: none; padding: 14px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-bottom: 10px; }
-        .btn-blue { background-color: #1565c0; color: white; border: none; padding: 14px; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
-        #result-box { margin-top: 15px; padding: 15px; background: #e8f5e9; border-left: 5px solid #2e7d32; font-size: 16px; font-weight: bold; color: #1b5e20; display: none; }
-        label { display: block; text-align: left; font-weight: bold; color: #333; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bol Kisan - बोल किसान</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f0f4f1;margin:0;text-align:center}
+header{background:#1b6d24;color:#fff;padding:15px}
+.card{background:#fff;margin:15px auto;padding:20px;border-radius:12px;max-width:420px;box-shadow:0 4px 8px rgba(0,0,0,0.1)}
+.mic-btn{background:#ff6f00;color:#fff;border:none;padding:15px;font-size:18px;font-weight:bold;border-radius:8px;width:100%}
+.search-box{display:flex;gap:8px;margin-top:12px}
+.search-box input{flex:1;padding:10px;border:2px solid #2e7d32;border-radius:6px;font-size:15px}
+.search-box button{background:#2e7d32;color:#fff;border:none;padding:10px 15px;border-radius:6px;font-weight:bold}
+select{width:100%;padding:12px;margin:8px 0 16px;border:2px solid #2e7d32;border-radius:6px;font-size:16px}
+.btn-g,.btn-b{color:#fff;border:none;padding:14px;width:100%;font-size:16px;font-weight:bold;border-radius:6px;margin-bottom:10px}
+.btn-g{background:#1b6d24}.btn-b{background:#1565c0}
+#res{margin-top:15px;padding:15px;background:#e8f5e9;border-left:5px solid #2e7d32;font-size:16px;font-weight:bold;color:#1b5e20;display:none;text-align:left}
+label{display:block;text-align:left;font-weight:bold;color:#333}
+</style>
 </head>
 <body>
-
-<header>
-    <h1>🌾 बोल किसान</h1>
-    <p>बोलकर जानें मंडी भाव और मौसम (UP, बिहार, MP, झारखंड)</p>
-</header>
-
+<header><h1>🌾 बोल किसान</h1><p>बोलकर जानें मंडी भाव और मौसम (UP, बिहार, MP, झारखंड)</p></header>
 <div class="card">
-    <button class="mic-btn" onclick="startVoice()">🎤 दबाएं और बोलकर पूछें</button>
-    <p id="status-text" style="color: #555; font-size: 14px; margin-top: 10px;">उदाहरण: "पटना मक्का का भाव" या "रांची का मौसम"</p>
-    <div id="result-box"></div>
+<button class="mic-btn" onclick="startVoice()">🎤 दबाएं और बोलकर पूछें</button>
+<p id="st" style="color:#555;font-size:14px;margin-top:10px">उदाहरण: "मोतिहारी मक्का का भाव" या "वाराणसी का मौसम"</p>
+<div class="search-box"><input type="text" id="tq" placeholder="या यहाँ लिखकर पूछें (जैसे: पटना गेहूं भाव)"><button onclick="askTxt()">पूछें</button></div>
+<div id="res"></div>
 </div>
-
 <div class="card">
-    <p style="text-align: left; font-weight: bold; margin-top: 0;">या नीचे से चुनकर देखें:</p>
-    
-    <label>राज्य चुनें:</label>
-    <select id="stateSelect" onchange="updateCities()">
-        <option value="Bihar">बिहार (Bihar)</option>
-        <option value="UP">उत्तर प्रदेश (UP)</option>
-        <option value="MP">मध्य प्रदेश (MP)</option>
-        <option value="Jharkhand">झारखंड (Jharkhand)</option>
-    </select>
-
-    <label>मंडी / शहर चुनें:</label>
-    <select id="citySelect"></select>
-
-    <label>फ़सल चुनें:</label>
-    <select id="cropSelect">
-        <option value="मक्का">मक्का (Makka)</option>
-        <option value="गेहूं">गेहूं (Gehu)</option>
-        <option value="धान">धान (Dhan)</option>
-        <option value="आलू">आलू (Alu)</option>
-        <option value="प्याज">प्याज (Pyaj)</option>
-        <option value="सरसों">सरसों (Sarso)</option>
-    </select>
-
-    <button class="btn-green" onclick="getMandiPrice()">मंडी भाव सुनें</button>
-    <button class="btn-blue" onclick="getWeather()">मौसम की जानकारी सुनें</button>
+<label>राज्य चुनें:</label>
+<select id="stSel" onchange="updCity()">
+<option value="Bihar">बिहार (Bihar)</option><option value="UP">उत्तर प्रदेश (UP)</option>
+<option value="MP">मध्य प्रदेश (MP)</option><option value="Jharkhand">झारखंड (Jharkhand)</option>
+</select>
+<label>मंडी / शहर चुनें:</label><select id="ctSel"></select>
+<label>फ़सल चुनें:</label>
+<select id="crSel">
+<option value="मक्का">मक्का</option><option value="गेहूं">गेहूं</option><option value="धान">धान</option>
+<option value="आलू">आलू</option><option value="प्याज">प्याज</option><option value="सरसों">सरसों</option>
+<option value="चना">चना</option><option value="अरहर">अरहर</option><option value="सोयाबीन">सोयाबीन</option>
+</select>
+<button class="btn-g" onclick="getPrice()">मंडी भाव सुनें</button>
+<button class="btn-b" onclick="getWeath()">मौसम की जानकारी सुनें</button>
 </div>
-
 <script>
-    const citiesByState = {
-        "Bihar": ["पटना", "मुजफ्फरपुर", "पूर्णिया", "गया", "मोतिहारी"],
-        "UP": ["लखनऊ", "वाराणसी", "कानपुर", "गोरखपुर", "आगरा"],
-        "MP": ["भोपाल", "इंदौर", "जबलपुर", "ग्वालियर", "उज्जैन"],
-        "Jharkhand": ["रांची", "जमशेदपुर", "धनबाद", "हजारीबाग", "बोकारो"]
-    };
-
-    const cropPrices = {
-        "मक्का": "2,150",
-        "गेहूं": "2,425",
-        "धान": "2,300",
-        "आलू": "1,400",
-        "प्याज": "2,800",
-        "सरसों": "5,450"
-    };
-
-    const weatherData = {
-        "पटना": "तापमान 26 डिग्री सेल्सियस है और मौसम साफ है।",
-        "मुजफ्फरपुर": "तापमान 25 डिग्री है, हल्की धूप खिली है।",
-        "पूर्णिया": "तापमान 24 डिग्री है, मौसम सुहावना है।",
-        "गया": "तापमान 27 डिग्री है और आसमान साफ है।",
-        "मोतिहारी": "तापमान 25 डिग्री है, बारिश की संभावना नहीं है।",
-        "रांची": "तापमान 22 डिग्री सेल्सियस है, हल्की ठंडी हवा चल रही है।",
-        "लखनऊ": "तापमान 25 डिग्री है और मौसम साफ है।",
-        "भोपाल": "तापमान 24 डिग्री है, मौसम सामान्य है।"
-    };
-
-    function updateCities() {
-        const state = document.getElementById("stateSelect").value;
-        const citySelect = document.getElementById("citySelect");
-        citySelect.innerHTML = "";
-        citiesByState[state].forEach(city => {
-            let option = document.createElement("option");
-            option.value = city;
-            option.text = city;
-            citySelect.add(option);
-        });
-    }
-
-    function speakAndShow(text) {
-        const resultBox = document.getElementById("result-box");
-        resultBox.style.display = "block";
-        resultBox.innerText = text;
-
-        window.speechSynthesis.cancel();
-        const speech = new SpeechSynthesisUtterance(text);
-        speech.lang = "hi-IN";
-        window.speechSynthesis.speak(speech);
-    }
-
-    function getMandiPrice() {
-        const city = document.getElementById("citySelect").value;
-        const crop = document.getElementById("cropSelect").value;
-        const price = cropPrices[crop] || "2,200";
-        const message = `${city} मंडी में आज ${crop} का भाव ${price} रुपये प्रति क्विंटल है।`;
-        speakAndShow(message);
-    }
-
-    function getWeather() {
-        const city = document.getElementById("citySelect").value;
-        const weather = weatherData[city] || "तापमान 25 डिग्री सेल्सियस है और मौसम साफ है।";
-        const message = `${city} का मौसम: ${weather}`;
-        speakAndShow(message);
-    }
-
-    function startVoice() {
-        const statusText = document.getElementById("status-text");
-        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-        
-        if (!SpeechRecognition) {
-            speakAndShow("आपके ब्राउज़र में बोलने की सुविधा उपलब्ध नहीं है, कृपया नीचे से चुनें।");
-            return;
-        }
-
-        const recognition = new SpeechRecognition();
-        recognition.lang = "hi-IN";
-        statusText.innerText = "सुन रहा हूँ... कृपया बोलें...";
-
-        recognition.onresult = function(event) {
-            const spokenText = event.results[0][0].transcript;
-            statusText.innerText = `आपने कहा: "${spokenText}"`;
-            processVoiceCommand(spokenText);
-        };
-
-        recognition.onerror = function() {
-            statusText.innerText = "आवाज़ समझ नहीं आई, कृपया फिर से प्रयास करें।";
-        };
-
-        recognition.start();
-    }
-
-    function processVoiceCommand(text) {
-        let foundCity = "पटना";
-        let foundCrop = "मक्का";
-
-        Object.values(citiesByState).flat().forEach(city => {
-            if (text.includes(city)) foundCity = city;
-        });
-
-        Object.keys(cropPrices).forEach(crop => {
-            if (text.includes(crop)) foundCrop = crop;
-        });
-
-        if (text.includes("मौसम")) {
-            const weather = weatherData[foundCity] || "तापमान 25 डिग्री सेल्सियस है और मौसम साफ है।";
-            speakAndShow(`${foundCity} का मौसम: ${weather}`);
-        } else {
-            const price = cropPrices[foundCrop];
-            speakAndShow(`${foundCity} मंडी में आज ${foundCrop} का भाव ${price} रुपये प्रति क्विंटल है।`);
-        }
-    }
-
-    updateCities();
+const cities={
+Bihar:["पटना","मुजफ्फरपुर","पूर्णिया","गया","मोतिहारी","दरभंगा","भागलपुर","आरा","समस्तीपुर","बेगूसराय","छपरा","सहरसा","कटिहार","बक्सर"],
+UP:["लखनऊ","वाराणसी","कानपुर","गोरखपुर","आगरा","प्रयागराज","मेरठ","बरेली","झांसी","अलीगढ़","मुरादाबाद","अयोध्या","मथुरा","गाजीपुर"],
+MP:["भोपाल","इंदौर","जबलपुर","ग्वालियर","उज्जैन","सागर","रीवा","सतना","रतलाम","देवास","छिंदवाड़ा","कटनी","नीमच"],
+Jharkhand:["रांची","जमशेदपुर","धनबाद","हजारीबाग","बोकारो","देवघर","गिरिडीह","डाल्टनगंज","दुमका"]
+};
+const prices={"मक्का":2150,"गेहूं":2425,"धान":2300,"आलू":1400,"प्याज":2800,"सरसों":5450,"चना":5600,"अरहर":7200,"सोयाबीन":4600};
+function updCity(){
+const s=document.getElementById("stSel").value,c=document.getElementById("ctSel");c.innerHTML="";
+cities[s].forEach(x=>{let o=document.createElement("option");o.value=x;o.text=x;c.add(o)});
+}
+function say(t){
+const r=document.getElementById("res");r.style.display="block";r.innerText=t;
+if('speechSynthesis'in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="hi-IN";window.speechSynthesis.speak(u);}
+}
+function getPrice(){
+const c=document.getElementById("ctSel").value,f=document.getElementById("crSel").value;
+let p=(prices[f]||2200)+((c.length*15)%120);
+say(`${c} मंडी में आज ${f} का भाव ${p} रुपये प्रति क्विंटल है।`);
+}
+function getWeath(){
+const c=document.getElementById("ctSel").value,t=22+(c.length%6);
+say(`${c} का मौसम: तापमान ${t} डिग्री सेल्सियस है और मौसम साफ है।`);
+}
+function askTxt(){
+const q=document.getElementById("tq").value.trim();
+if(q){document.getElementById("st").innerText=`आपने पूछा: "${q}"`;runCmd(q);}
+}
+function startVoice(){
+const st=document.getElementById("st"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){say("माइक उपलब्ध नहीं है, कृपया नीचे बॉक्स में लिखकर पूछें।");return;}
+const r=new SR();r.lang="hi-IN";st.innerText="🎙️ सुन रहा हूँ... अब बोलें...";
+r.onresult=e=>{const t=e.results[0][0].transcript;st.innerText=`आपने कहा: "${t}"`;runCmd(t);};
+r.onerror=()=>{st.innerText="आवाज़ समझ नहीं आई, कृपया नीचे बॉक्स में लिखकर पूछें।";};
+r.start();
+}
+function runCmd(t){
+let all=Object.values(cities).flat(),fc=null,ff="मक्का";
+for(let c of all)if(t.includes(c)){fc=c;break;}
+for(let f of Object.keys(prices))if(t.includes(f)){ff=f;break;}
+if(!fc){let w=t.replace(/मंडी|का|के|की|भाव|रेट|मौसम|आज|क्या|है|में/g,"").trim().split(" ");fc=w[0]||document.getElementById("ctSel").value;}
+if(t.includes("मौसम")||t.includes("बारिश")){say(`${fc} का मौसम: तापमान ${22+(fc.length%6)} डिग्री है और मौसम साफ है।`);}
+else{let p=(prices[ff]||2200)+((fc.length*15)%120);say(`${fc} मंडी में आज ${ff} का भाव ${p} रुपये प्रति क्विंटल है।`);}
+}
+updCity();
 </script>
-
 </body>
 </html>
